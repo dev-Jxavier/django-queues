@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Sistema de Filas{% endblock %}</title>
+</head>
+<body>
+  <nav>
+    <a href="{% url 'queues:home' %}">Início</a> |
+    <a href="{% url 'queues:kiosk' %}">Totem</a> |
+    <a href="{% url 'queues:display' %}">Painel</a>
+  </nav>
+  <hr>
+
+  {% block content %}{% endblock %}
+</body>
+</html>

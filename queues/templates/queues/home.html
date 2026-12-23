@@ -1,0 +1,9 @@
+{% extends 'queues/base.html' %}
+
+{% block content %}
+  <h1>Sistema de Filas</h1>
+  <ul>
+    <li><a href="{% url 'queues:kiosk' %}">Totem (retirar senha)</a></li>
+    <li><a href="{% url 'queues:display' %}">Painel (chamadas)</a></li>
+  </ul>
+{% endblock %}
