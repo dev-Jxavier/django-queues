@@ -2,12 +2,14 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.views.decorators.http import require_GET, require_http_methods
 
 from .forms import TicketForm
-from .models import Ticket
+from .models import Ticket, Counter
 
 # Create your views here.
 @require_GET
 def home(request):
-    return render(request, 'queues/home.html')
+    return render(request, 'queues/home.html', {
+    'counters': Counter.objects.all()
+    })
 
 def display(request):
     return render(request, 'queues/display.html')

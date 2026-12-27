@@ -6,4 +6,16 @@
     <li><a href="{% url 'queues:kiosk' %}">Totem (retirar senha)</a></li>
     <li><a href="{% url 'queues:display' %}">Painel (chamadas)</a></li>
   </ul>
+
+  <h2>Guichês</h2>
+  <ul>
+    {% for counter in counters %}
+      <li>
+        <a href="{% url 'queues:counter_detail' counter.id %}">{{ counter.name }}</a>
+        ({{ counter.is_open|yesno:"aberto,fechado" }})
+      </li>
+    {% empty %}
+      <li>Nenhum guichê cadastrado. Cadastre em <a href="/admin/">/admin/</a>.</li>
+    {% endfor %}
+  </ul>
 {% endblock %}

@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Ticket
+from .models import Ticket, Counter
 
 # Create your tests here.
 class TicketNumberingTests(TestCase):
@@ -26,3 +26,44 @@ class ViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Ticket.objects.count(), 0)
+
+class CounterRulesTests(TestCase):
+    def setUp(self):
+        self.counter = Counter.objects.create(name='Guichê 1', is_open=True)
+
+    def test_preferred_is_called_first_even_if_it_arrived_later(self):
+        Ticket.objects.create_next(Ticket.Kind.NORMAL)
+        preferred = Ticket.objects.create_next(Ticket.Kind.PREFERRED)
+
+        self.assertEqual(self.counter.call_next(), preferred)
+
+    def test_calling_next_finishes_the_previous_ticket(self):
+        first = Ticket.objects.create_next(Ticket.Kind.NORMAL)
+        Ticket.objects.create_next(Ticket.Kind.NORMAL)
+
+        self.counter.call_next()
+        self.counter.call_next()
+
+        first.refresh_from_db()
+        self.assertEqual(first.status, Ticket.Status.SERVED)
+
+    def test_empty_queue_returns_none(self):
+        self.assertIsNone(self.counter.call_next())
+
+    def test_closed_counter_does_not_call(self):
+        self.counter.leave()
+        Ticket.objects.create_next(Ticket.Kind.NORMAL)
+
+        self.assertIsNone(self.counter.call_next())
+        self.assertEqual(Ticket.objects.waiting().count(), 1)
+
+    def test_leave_finishes_current_ticket_and_closes(self):
+        Ticket.objects.create_next(Ticket.Kind.NORMAL)
+        ticket = self.counter.call_next()
+
+        self.counter.leave()
+
+        ticket.refresh_from_db()
+        self.counter.refresh_from_db()
+        self.assertEqual(ticket.status, Ticket.Status.SERVED)
+        self.assertFalse(self.counter.is_open)
