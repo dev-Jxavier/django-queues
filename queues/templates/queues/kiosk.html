@@ -1,0 +1,17 @@
+{% extends 'queues/base.html' %}
+
+{% block title %}Totem{% endblock %}
+
+{% block content %}
+  <h1>Retire sua senha</h1>
+
+  {{ form.non_field_errors }}
+  {{ form.kind.errors }}
+
+  <form method="post" action="{% url 'queues:kiosk' %}">
+    {% csrf_token %}
+    {% for value, label in kinds %}
+      <button type="submit" name="kind" value="{{ value }}">{{ label }}</button>
+    {% endfor %}
+  </form>
+{% endblock %}

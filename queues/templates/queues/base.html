@@ -2,8 +2,10 @@
 <html lang="pt-br">
 <head>
   <meta charset="UTF-8">
-  <title>{% block title %}Sistema de Filas{% endblock %}</title>
+    <title>{% block title %}Sistema de Filas{% endblock %}</title>
+  {% block head %}{% endblock %}
 </head>
+
 <body>
   <nav>
     <a href="{% url 'queues:home' %}">Início</a> |

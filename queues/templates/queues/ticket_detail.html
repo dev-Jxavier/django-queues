@@ -1,0 +1,13 @@
+{% extends 'queues/base.html' %}
+
+{% block title %}Senha {{ ticket.code }}{% endblock %}
+
+{% block head %}
+  <meta http-equiv="refresh" content="5;url={% url 'queues:kiosk' %}">
+{% endblock %}
+
+{% block content %}
+  <h1>Sua senha é {{ ticket.code }}</h1>
+  <p>Atendimento {{ ticket.get_kind_display|lower }}. Aguarde ser chamado no painel.</p>
+  <a href="{% url 'queues:kiosk' %}">Voltar ao totem</a>
+{% endblock %}
