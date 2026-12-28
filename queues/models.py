@@ -54,7 +54,7 @@ class TicketQuerySet(models.QuerySet):
         return self.filter(status=Ticket.Status.WAITING)
 
     def called(self):
-        return self.filter(called_at_isnull=False)
+        return self.filter(called_at__isnull=False)
 
 class TicketManager(models.Manager.from_queryset(TicketQuerySet)):
     def create_next(self, kind):

@@ -1,0 +1,25 @@
+{% extends 'queues/base.html' %}
+
+{% block title %}Painel{% endblock %}
+
+{% block head %}
+  <meta http-equiv="refresh" content="3">
+{% endblock %}
+
+{% block content %}
+  {% if current %}
+    <h1>{{ current.code }}</h1>
+    <h2>{{ current.counter.name|default:"Guichê removido" }}</h2>
+  {% else %}
+    <h1>Nenhuma senha chamada ainda</h1>
+  {% endif %}
+
+  <h3>Últimas chamadas</h3>
+  <ol>
+    {% for ticket in history %}
+      <li>{{ ticket.code }} → {{ ticket.counter.name|default:"-" }}</li>
+    {% empty %}
+      <li>-</li>
+    {% endfor %}
+  </ol>
+{% endblock %}

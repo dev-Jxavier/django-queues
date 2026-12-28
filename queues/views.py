@@ -12,8 +12,14 @@ def home(request):
     'counters': Counter.objects.all()
     })
 
+@require_GET
 def display(request):
-    return render(request, 'queues/display.html')
+    recent = list(Ticket.objects.called().select_related('counter').order_by('-called_at')[:6])
+
+    return render(request, 'queues/display.html', {
+        'current': recent[0] if recent else None,
+        'history': recent[1:]
+    })
 
 @require_http_methods(['GET', 'POST'])
 def kiosk(request):

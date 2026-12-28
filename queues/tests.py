@@ -14,6 +14,18 @@ class TicketNumberingTests(TestCase):
         self.assertEqual(codes, ['N001', 'N002', 'P001'])
 
 class ViewTests(TestCase):
+    def test_display_shows_current_and_at_most_five_in_history(self):
+        counter = Counter.objects.create(name='Guichê 1', is_open=True)
+        for _ in range(8):
+            Ticket.objects.create_next(Ticket.Kind.NORMAL)
+        for _ in range(8):
+            counter.call_next()
+
+        response = self.client.get(reverse('queues:display'))
+
+        self.assertEqual(response.context['current'].code, 'N008')
+        self.assertEqual(len(response.context['history']), 5)
+
 
     def test_counter_actions_only_accept_post(self):
         counter = Counter.objects.create(name='Guichê 1', is_open=True)
