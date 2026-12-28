@@ -14,6 +14,14 @@ class TicketNumberingTests(TestCase):
         self.assertEqual(codes, ['N001', 'N002', 'P001'])
 
 class ViewTests(TestCase):
+
+    def test_counter_actions_only_accept_post(self):
+        counter = Counter.objects.create(name='Guichê 1', is_open=True)
+
+        response = self.client.get(reverse('queues:counter_call', args=[counter.id]))
+
+        self.assertEqual(response.status_code, 405)
+    
     def test_kiosk_post_creates_ticket_and_redirects(self):
         response = self.client.post(reverse('queues:kiosk'), {'kind': 'P'})
 

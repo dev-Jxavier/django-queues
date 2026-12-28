@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
   <meta charset="UTF-8">
-    <title>{% block title %}Sistema de Filas{% endblock %}</title>
+  <title>{% block title %}Sistema de Filas{% endblock %}</title>
   {% block head %}{% endblock %}
 </head>
 
@@ -14,6 +15,17 @@
   </nav>
   <hr>
 
+  <hr>
+
+  {% if messages %}
+  <ul>
+    {% for message in messages %}
+    <li>{{ message }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
   {% block content %}{% endblock %}
 </body>
+
 </html>

@@ -1,5 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
+from django.contrib import messages
 
 from .forms import TicketForm
 from .models import Ticket, Counter
@@ -35,6 +36,39 @@ def ticket_detail(request, ticket_id):
 
     return render(request, 'queues/ticket_detail.html', {'ticket': ticket})
 
-
+@require_GET
 def counter_detail(request, counter_id):  
-    return render(request, 'queues/counter.html')
+    counter = get_object_or_404(Counter, pk=counter_id)
+
+    return render(request, 'queues/counter.html',{
+        'counter': counter,
+        'current': counter.current_ticket(),
+        'waiting_count': Ticket.objects.waiting().count()
+    })
+
+@require_POST
+def counter_call(request, counter_id):
+    counter = get_object_or_404(Counter, pk=counter_id)
+    ticket = counter.call_next()
+
+    if ticket is None:
+        if counter.is_open:
+            messages.info(request, 'Não há senhas na fila.')
+        else:
+            messages.warning(request, 'entre no guichê antes de chamar senhas.')
+
+    return redirect('queues:counter_detail', counter_id=counter.id)
+
+@require_POST
+def counter_join(request, counter_id):
+    counter = get_object_or_404(Counter, pk=counter_id)
+    counter.join()
+    return redirect('queues:counter_detail', counter_id=counter.id)
+
+@require_POST
+def counter_leave(request, counter_id):
+    counter = get_object_or_404(Counter, pk=counter_id)
+    counter.leave()
+
+    messages.info(request, f'{counter.name} fechado!')
+    return redirect('queues:counter_detail', counter_id=counter.id)

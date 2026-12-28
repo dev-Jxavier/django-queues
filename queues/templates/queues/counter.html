@@ -1,0 +1,28 @@
+{% extends 'queues/base.html' %}
+
+{% block title %}{{ counter.name }}{% endblock %}
+
+{% block content %}
+  <h1>{{ counter.name }}</h1>
+  <p>Situação: <strong>{{ counter.is_open|yesno:"Aberto,Fechado" }}</strong></p>
+  <p>Pessoas aguardando: {{ waiting_count }}</p>
+
+  {% if counter.is_open %}
+    <p>Atendendo agora: <strong>{{ current.code|default:"ninguém" }}</strong></p>
+
+    <form method="post" action="{% url 'queues:counter_call' counter.id %}">
+      {% csrf_token %}
+      <button type="submit">Chamar próxima</button>
+    </form>
+
+    <form method="post" action="{% url 'queues:counter_leave' counter.id %}">
+      {% csrf_token %}
+      <button type="submit">Sair do guichê</button>
+    </form>
+  {% else %}
+    <form method="post" action="{% url 'queues:counter_join' counter.id %}">
+      {% csrf_token %}
+      <button type="submit">Entrar no guichê</button>
+    </form>
+  {% endif %}
+{% endblock %}
