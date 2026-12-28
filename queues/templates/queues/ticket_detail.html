@@ -6,8 +6,26 @@
   <meta http-equiv="refresh" content="5;url={% url 'queues:kiosk' %}">
 {% endblock %}
 
-{% block content %}
-  <h1>Sua senha é {{ ticket.code }}</h1>
-  <p>Atendimento {{ ticket.get_kind_display|lower }}. Aguarde ser chamado no painel.</p>
-  <a href="{% url 'queues:kiosk' %}">Voltar ao totem</a>
+{% block chrome %}
+<main class="fullscreen issued">
+  <div class="screen-bar">
+    {% include 'queues/partials/brand.html' %}
+    <span class="meta">Senha emitida</span>
+  </div>
+
+  <section class="issued-main" aria-live="polite">
+    <p class="issued-label">Sua senha é</p>
+    <p class="issued-code code-{{ ticket.kind }}">{{ ticket.code }}</p>
+    <span class="chip chip-{{ ticket.kind }}">Atendimento {{ ticket.get_kind_display|lower }}</span>
+    <p class="issued-hint">Guarde este código e acompanhe o painel.</p>
+  </section>
+
+  <footer class="issued-foot">
+    <div class="returning">
+      <p>Voltando ao totem em 5 segundos</p>
+      <div class="returning-bar"><span></span></div>
+    </div>
+    <a class="btn btn-secondary btn-lg" href="{% url 'queues:kiosk' %}">Voltar agora</a>
+  </footer>
+</main>
 {% endblock %}

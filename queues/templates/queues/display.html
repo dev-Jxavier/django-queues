@@ -1,25 +1,50 @@
 {% extends 'queues/base.html' %}
+{% load static %}
 
 {% block title %}Painel{% endblock %}
 
 {% block head %}
   <meta http-equiv="refresh" content="3">
+  <script src="{% static 'queues/display.js' %}" defer></script>
 {% endblock %}
 
-{% block content %}
-  {% if current %}
-    <h1>{{ current.code }}</h1>
-    <h2>{{ current.counter.name|default:"Guichê removido" }}</h2>
-  {% else %}
-    <h1>Nenhuma senha chamada ainda</h1>
-  {% endif %}
+{% block chrome %}
+<main class="fullscreen display">
+  <div class="screen-bar">
+    {% include 'queues/partials/brand.html' %}
+    <span class="meta">
+      <span data-date>{% now "d/m/Y" %}</span> · <strong data-clock>{% now "H:i" %}</strong>
+    </span>
+  </div>
 
-  <h3>Últimas chamadas</h3>
-  <ol>
-    {% for ticket in history %}
-      <li>{{ ticket.code }} → {{ ticket.counter.name|default:"-" }}</li>
-    {% empty %}
-      <li>-</li>
-    {% endfor %}
-  </ol>
+  <div class="display-body">
+    {% if current %}
+      <section class="now now-{{ current.kind }}" data-current="{{ current.code }}" aria-live="assertive">
+        <p class="now-label">Senha chamada</p>
+        <p class="now-code">{{ current.code }}</p>
+        <p class="now-where">{{ current.counter.name|default:"Guichê removido" }}</p>
+        <p class="now-kind">{{ current.get_kind_display }}</p>
+      </section>
+    {% else %}
+      <section class="now now-empty">
+        <p class="now-where">Nenhuma senha chamada ainda</p>
+        <p>As senhas aparecem aqui assim que um guichê chamar.</p>
+      </section>
+    {% endif %}
+
+    <section class="panel history" aria-label="Últimas chamadas">
+      <h2>Últimas chamadas</h2>
+      <ol>
+        {% for ticket in history %}
+          <li>
+            <span class="h-code code-{{ ticket.kind }}">{{ ticket.code }}</span>
+            <span class="h-where">{{ ticket.counter.name|default:"–" }}</span>
+          </li>
+        {% empty %}
+          <li class="h-none">Nenhuma chamada anterior.</li>
+        {% endfor %}
+      </ol>
+    </section>
+  </div>
+</main>
 {% endblock %}

@@ -2,16 +2,36 @@
 
 {% block title %}Totem{% endblock %}
 
-{% block content %}
-  <h1>Retire sua senha</h1>
+{% block chrome %}
+<main class="fullscreen kiosk">
+  <div class="screen-bar">
+    {% include 'queues/partials/brand.html' %}
+    <span class="meta">Toque para retirar sua senha</span>
+  </div>
 
-  {{ form.non_field_errors }}
-  {{ form.kind.errors }}
+  {% include 'queues/partials/messages.html' %}
 
-  <form method="post" action="{% url 'queues:kiosk' %}">
+  <div class="kiosk-head">
+    <h1 class="kiosk-title">Retire sua senha</h1>
+    <p class="kiosk-sub">Escolha o tipo de atendimento.</p>
+    {% if form.errors %}
+      <ul class="messages kiosk-error" role="alert">
+        <li class="message error">Não foi possível emitir a senha. Toque em uma das opções novamente.</li>
+      </ul>
+    {% endif %}
+  </div>
+
+  <form class="kiosk-form" method="post" action="{% url 'queues:kiosk' %}">
     {% csrf_token %}
     {% for value, label in kinds %}
-      <button type="submit" name="kind" value="{{ value }}">{{ label }}</button>
+      <button class="kind-btn kind-{{ value }}" type="submit" name="kind" value="{{ value }}">
+        <span class="kind-letter" aria-hidden="true">{{ value }}</span>
+        <span class="kind-name">{{ label }}</span>
+        <span class="kind-desc">
+          {% if value == 'P' %}Idosos (60+), gestantes, lactantes, pessoas com deficiência ou com criança de colo.{% else %}Atendimento geral, por ordem de chegada.{% endif %}
+        </span>
+      </button>
     {% endfor %}
   </form>
+</main>
 {% endblock %}
